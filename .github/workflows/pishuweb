@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PISHU Movie Collection</title>
+<style>
+/* ===== Global Styles ===== */
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif;}
+body{background:#0B0F2A;color:#fff;transition:0.3s;}
+body[data-theme="light"]{background:#DBEAFE;color:#111;}
+a{text-decoration:none;color:#60A5FA;}
+a:hover{color:#3B82F6;}
+/* ===== Login Gate ===== */
+#loginGate{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.95);display:flex;justify-content:center;align-items:center;z-index:9999;}
+#loginGate .login-box{background:#1A237E;padding:40px 30px;border-radius:12px;text-align:center;box-shadow:0 0 20px rgba(0,0,0,0.7);width:350px;max-width:90%;}
+body[data-theme="light"] #loginGate .login-box{background:#BFDBFE;}
+#loginGate h2{color:#60A5FA;margin-bottom:20px;}
+#loginGate input{width:90%;padding:12px;margin:10px 0;border-radius:8px;border:none;background:#0B0F2A;color:#fff;border:1px solid #3B82F6;transition:0.3s;}
+body[data-theme="light"] #loginGate input{background:#fff;color:#111;border:1px solid #2563EB;}
+#loginGate input:focus{border-color:#60A5FA;outline:none;box-shadow:0 0 8px #60A5FA;}
+#loginGate button{width:95%;padding:12px;background:#60A5FA;color:#0B0F2A;font-weight:bold;border:none;border-radius:8px;cursor:pointer;transition:0.3s;}
+#loginGate button:hover{background:#3B82F6;}
+/* ===== Navbar ===== */
+nav{background:#1A237E;padding:12px 20px;position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;z-index:1000;}
+body[data-theme="light"] nav{background:#BFDBFE;}
+nav .logo{color:#60A5FA;font-weight:bold;font-size:1.5em;}
+nav ul{list-style:none;display:flex;margin:0;padding:0;}
+nav ul li{margin:0 15px;}
+nav ul li a{font-weight:bold;transition:0.3s;}
+nav ul li a:hover{color:#3B82F6;}
+.hamburger{display:none;flex-direction:column;cursor:pointer;}
+.hamburger div{width:25px;height:3px;background-color:#60A5FA;margin:4px 0;}
+#darkModeToggle{cursor:pointer;padding:5px 12px;border:none;border-radius:5px;background:#60A5FA;color:#0B0F2A;font-weight:bold;}
+#darkModeToggle:hover{background:#3B82F6;}
+/* ===== Hero Slider ===== */
+header{position:relative;}
+.hero-slider{position:relative;overflow:hidden;max-height:450px;}
+.hero-slider .slide{display:none;position:relative;text-align:center;color:#fff;}
+.hero-slider .slide.active{display:block;}
+.hero-slider img{width:100%;max-height:450px;object-fit:cover;}
+.hero-slider .slide-info{position:absolute;bottom:40px;left:50px;max-width:400px;background:rgba(0,0,0,0.7);padding:15px;border-radius:10px;}
+.hero-slider .slide-info h2{margin:0;color:#60A5FA;}
+.hero-slider .slide-info p{margin:5px 0;}
+.hero-slider .prev,.hero-slider .next{position:absolute;top:50%;transform:translateY(-50%);background:#60A5FA;color:#0B0F2A;border:none;padding:10px;border-radius:50%;cursor:pointer;font-size:18px;}
+.hero-slider .prev:hover,.hero-slider .next:hover{background:#3B82F6;}
+/* ===== Sections ===== */
+section{padding:20px;max-width:1200px;margin:auto;}
+h2{color:#3B82F6;}
+.movie-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px;margin-top:20px;}
+.movie-card{background:#1A237E;border-radius:12px;padding:15px;text-align:center;opacity:0;transform:translateY(30px);transition:0.5s;}
+body[data-theme="light"] .movie-card{background:#BFDBFE;color:#111;}
+.movie-card.visible{opacity:1;transform:translateY(0);}
+.movie-card img{border-radius:10px;width:100%;max-width:200px;margin-bottom:10px;transition:0.4s;}
+.movie-card:hover img{transform:scale(1.08);}
+.movie-info h3{margin:10px 0;color:#60A5FA;}
+a.btn{display:inline-block;margin-top:10px;padding:6px 12px;color:#0B0F2A;background:#60A5FA;border-radius:5px;font-weight:bold;}
+a.btn:hover{background:#3B82F6;}
+form{background:#1A237E;padding:15px;border-radius:8px;margin-top:25px;}
+body[data-theme="light"] form{background:#BFDBFE;color:#111;}
+input,button,textarea{padding:8px;margin:5px 0;border:none;border-radius:5px;width:95%;}
+button[type="submit"]{background:#60A5FA;cursor:pointer;font-weight:bold;}
+button[type="submit"]:hover{background:#3B82F6;}
+#contactSuccess{color:lime;font-weight:bold;margin-top:10px;display:none;}
+footer{text-align:center;padding:15px;margin-top:20px;background:#1A237E;color:gray;}
+body[data-theme="light"] footer{background:#BFDBFE;color:#111;}
+.social-buttons a{margin:5px;padding:6px 12px;color:#0B0F2A;background:#60A5FA;border-radius:5px;display:inline-block;font-weight:bold;}
+.social-buttons a:hover{background:#3B82F6;}
+.category-tabs{margin-top:20px;text-align:center;}
+.category-tabs button{padding:6px 12px;margin:5px;border:none;border-radius:5px;background:#60A5FA;color:#0B0F2A;cursor:pointer;}
+.category-tabs button:hover{background:#3B82F6;}
+@media screen and (max-width:768px){nav ul{display:none;flex-direction:column;width:100%;text-align:center;}nav ul.show{display:flex;}.hamburger{display:flex;}nav ul li{margin:15px 0;}}
+/* ===== Ads ===== */
+.ad-banner{background:#2563EB;color:#fff;text-align:center;padding:15px;border-radius:10px;margin:20px 0;}
+.ad-inline{background:#3B82F6;color:#fff;text-align:center;padding:10px;border-radius:10px;margin:15px 0;}
+#popupAd{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.85);z-index:999;justify-content:center;align-items:center;}
+#popupAd div{background:#1A237E;padding:30px;border-radius:12px;text-align:center;max-width:400px;width:80%;}
+body[data-theme="light"] #popupAd div{background:#BFDBFE;color:#111;}
+</style>
+</head>
+<body data-theme="dark">
+
+<!-- ===== Login Gate ===== -->
+<div id="loginGate">
+<div class="login-box">
+<h2>Welcome! 🎬</h2>
+<p>Enter your username & password and pay via Airtel Money to access movies.</p>
+<input type="text" id="username" placeholder="Username" required>
+<input type="password" id="password" placeholder="Password" required>
+<button onclick="login()">Login & Pay via Airtel Money</button>
+<p style="margin-top:10px;font-size:0.9em;">Airtel Money: <b>0982787031</b></p>
+</div>
+</div>
+
+<!-- ===== Navbar ===== -->
+<nav>
+<div class="logo">PISHU Movies</div>
+<div class="hamburger" onclick="toggleMenu()"><div></div><div></div><div></div></div>
+<ul id="nav-links">
+<li><a href="#home">Home</a></li>
+<li><a href="#movies">Movies</a></li>
+<li><a href="#contact">Contact</a></li>
+</ul>
+<button id="darkModeToggle" onclick="toggleDarkMode()">Light Mode</button>
+</nav>
+
+<!-- ===== Hero Slider ===== -->
+<header id="home">
+<div class="hero-slider">
+<div class="slide active">
+<img src="https://upload.wikimedia.org/wikipedia/en/3/3d/The_Lion_King_poster.jpg" alt="The Lion King">
+<div class="slide-info"><h2>The Lion King</h2><p>Classic Disney movie about Simba learning responsibility and courage.</p></div>
+</div>
+<div class="slide">
+<img src="https://upload.wikimedia.org/wikipedia/en/0/0d/Avengers_Endgame_poster.jpg" alt="Avengers Endgame">
+<div class="slide-info"><h2>Avengers: Endgame</h2><p>The epic finale of Marvel heroes uniting to save the universe.</p></div>
+</div>
+<button class="prev" onclick="changeSlide(-1)">&#10094;</button>
+<button class="next" onclick="changeSlide(1)">&#10095;</button>
+</div>
+</header>
+
+<!-- ===== Top Banner Ad ===== -->
+<div class="ad-banner"><a href="#" target="_blank">🔥 Your Ad Here - Click to Earn! 🔥</a></div>
+
+<!-- ===== Movies Section ===== -->
+<section id="movies">
+<h2>Trending & Top Movies</h2>
+<div class="category-tabs">
+<button onclick="showCategory('all')">All</button>
+<button onclick="showCategory('disney')">Disney</button>
+<button onclick="showCategory('marvel')">Marvel</button>
+<button onclick="showCategory('classic')">Classic</button>
+<button onclick="showCategory('mind')">Mind-Bending</button>
+</div>
+<input type="text" id="search-box" placeholder="Search movies..." onkeyup="searchMovies()">
+<div class="movie-grid" id="movie-cards">
+<!-- Here you paste all 30+ movie cards as <div class="movie-card category"> with image, title, description, and Airtel Money button -->
+</div>
+</section>
+
+<!-- ===== Inline Ad ===== -->
+<div class="ad-inline"><a href="#" target="_blank">🔥 Special Offer Here! 🔥</a></div>
+
+<!-- ===== Popup Ad ===== -->
+<div id="popupAd">
+<div>
+<h2>Special Offer 🎉</h2>
+<p>Get 50% off on streaming now!</p>
+<a href="#" target="_blank" class="btn">Claim Offer</a><br><br>
+<button onclick="document.getElementById('popupAd').style.display='none';" class="btn">Close</button>
+</div>
+</div>
+
+<!-- ===== Contact Section ===== -->
+<section id="contact">
+<h2>Contact Me</h2>
+<form id="contactForm">
+<input type="text" name="name" placeholder="Your Name" required>
+<input type="email" name="email" placeholder="Your Email" required>
+<textarea name="message" placeholder="Your Message" required></textarea>
+<button type="submit">Send</button>
+<p id="contactSuccess">Message sent! Thank you.</p>
+</form>
+<div class="social-buttons">
+<a href="#" target="_blank">Facebook</a>
+<a href="#" target="_blank">Twitter</a>
+<a href="#" target="_blank">Instagram</a>
+</div>
+</section>
+
+<footer>
+<p>&copy; 2025 PISHU Movie Collection. All rights reserved.</p>
+</footer>
+
+<script>
+// ===== Login Gate =====
+function login(){
+    let user=document.getElementById('username').value.trim();
+    let pass=document.getElementById('password').value.trim();
+    if(user && pass){
+        alert(`Hi ${user}, send Airtel Money 0982787031 and enjoy movies!`);
+        document.getElementById('loginGate').style.display='none';
+        document.getElementById('popupAd').style.display='flex';
+    } else alert("Fill all fields.");
+}
+// ===== Hamburger Menu =====
+function toggleMenu(){document.getElementById('nav-links').classList.toggle('show');}
+// ===== Dark Mode Toggle =====
+function toggleDarkMode(){
+    document.body.dataset.theme = document.body.dataset.theme==="dark"?"light":"dark";
+    document.getElementById('darkModeToggle').innerText = document.body.dataset.theme==="dark"?"Light Mode":"Dark Mode";
+}
+// ===== Hero Slider =====
+let slideIndex=0;
+function showSlide(n){
+    let slides=document.querySelectorAll('.hero-slider .slide');
+    slides.forEach(s=>s.classList.remove('active'));
+    slides[n].classList.add('active');
+}
+function changeSlide(n){
+    let slides=document.querySelectorAll('.hero-slider .slide');
+    slideIndex=(slideIndex+n+slides.length)%slides.length;
+    showSlide(slideIndex);
+}
+setInterval(()=>changeSlide(1),8000);
+// ===== Movie Cards Animation on Scroll =====
+window.addEventListener('scroll',()=>{
+    document.querySelectorAll('.movie-card').forEach(card=>{
+        let rect=card.getBoundingClientRect();
+        if(rect.top<window.innerHeight-100){card.classList.add('visible');}
+    });
+});
+// ===== Search Movies =====
+function searchMovies(){
+    let query=document.getElementById('search-box').value.toLowerCase();
+    document.querySelectorAll('.movie-card').forEach(card=>{
+        card.style.display=card.innerText.toLowerCase().includes(query)?'block':'none';
+    });
+}
+// ===== Category Filter =====
+function showCategory(cat){
+    document.querySelectorAll('.movie-card').forEach(card=>{
+        card.style.display = (cat==='all' || card.classList.contains(cat))?'block':'none';
+    });
+}
+// ===== Contact Form =====
+document.getElementById('contactForm').addEventListener('submit',function(e){
+    e.preventDefault();
+    document.getElementById('contactSuccess').style.display='block';
+    this.reset();
+});
+</script>
+</body>
+</html>
+<div class="movie-card disney">
+<img src="IMAGE_URL" alt="MOVIE_TITLE">
+<div class="movie-info">
+<h3>MOVIE_TITLE</h3>
+<p>SHORT DESCRIPTION</p>
+<a href="#" class="btn">Pay via Airtel Money</a>
+</div>
+</div>
